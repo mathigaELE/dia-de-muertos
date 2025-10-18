@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividades C2: Día de Muertos</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    
+<style>
+        /* --- ESTILOS VISUALES (CSS) --- */
+
+        :root {
+             --color-fondo: #F9F0E1; --color-base-tarjeta: #FFFFFF; --color-texto-oscuro: #333333; --color-texto-claro: #f5f5f5;
+             --color-calavera-base: #FFFFFF; --color-naranja-cempasuchil: #FF8C00; --color-rosa-mexicano: #E91E63; --color-azul-cielo: #3498DB;
+             --color-verde-hoja: #2ECC71; --color-morado: #9B59B6; --color-amarillo-sol: #FFD700; --color-btn-primario: var(--color-naranja-cempasuchil);
+             --color-btn-secundario: var(--color-morado); --color-btn-enviar: var(--color-rosa-mexicano); --color-btn-neutro: #888;
+             --color-exito: #2ECC71; --color-error: #E74C3C;
+        }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--color-fondo); color: var(--color-texto-oscuro); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.1"><circle cx="10" cy="10" r="2" fill="%23FFD700"/><circle cx="50" cy="50" r="2" fill="%23FF8C00"/><circle cx="90" cy="90" r="2" fill="%23E91E63"/><circle cx="10" cy="90" r="2" fill="%233498DB"/><circle cx="90" cy="10" r="2" fill="%232ECC71"/></svg>'); background-size: 50px; }
+        
+        /* Ancho de la aplicación */
+        #app-container { 
+            width: 95%; 
+            max-width: 1200px; /* Ancho máximo aumentado */
+            background-color: var(--color-calavera-base); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); overflow: hidden; border: 5px solid var(--color-naranja-cempasuchil); padding: 2em; position: relative; z-index: 1; 
+        }
+        
+        #app-container::before, #app-container::after { content: ''; position: absolute; left: 0; width: 100%; height: 20px; background-repeat: repeat-x; background-size: 40px 20px; z-index: 0; }
+        #app-container::before { top: 0; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><path fill="%23FF8C00" d="M0,0h40v10c-5.5,0-10,4.5-10,10S24.5,20,20,20S15.5,15.5,10,10S0,0,0,0z"/></svg>'); }
+        #app-container::after { bottom: 0; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><path fill="%23E91E63" d="M0,20h40v-10c-5.5,0-10,-4.5-10,-10S24.5,0,20,0S15.5,4.5,10,10S0,20,0,20z"/></svg>'); }
+        h1, h2 { font-family: 'Pacifico', cursive; font-weight: 400; margin-top: 0; text-align: center; line-height: 1.2; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        h1 { color: var(--color-naranja-cempasuchil); font-size: 3em; padding-bottom: 15px; border-bottom: 3px solid var(--color-rosa-mexicano); margin-bottom: 30px; }
+        h2 { color: var(--color-azul-cielo); font-size: 2em; margin-bottom: 25px; padding-bottom: 10px; border-bottom: 2px dashed var(--color-verde-hoja); }
+        .pantalla { display: none; position: relative; padding: 1.5em; border-radius: 8px; background-color: var(--color-base-tarjeta); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .pantalla.activa { display: block; animation: fadeIn 0.7s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .campo-formulario { margin-bottom: 25px; }
+        .campo-formulario-hueco { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px dashed #ccc; display: flex; align-items: center; flex-wrap: wrap; } 
+        .campo-formulario-hueco:last-of-type { border-bottom: none; }
+        label { display: block; margin-bottom: 10px; font-weight: 700; font-size: 1.15em; color: var(--color-rosa-mexicano); }
+        input[type="text"], input[type="email"], textarea, select { width: 95%; max-width: 100%; box-sizing: border-box; padding: 14px; background-color: #f0f0f0; border: 2px solid var(--color-azul-cielo); border-radius: 8px; color: var(--color-texto-oscuro); font-size: 1.05em; font-family: 'Montserrat', sans-serif; transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s; }
+        input[type="text"]:focus, input[type="email"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--color-naranja-cempasuchil); box-shadow: 0 0 12px rgba(255, 140, 0, 0.4); background-color: #fff; }
+        textarea { resize: vertical; min-height: 100px; }
+        select { appearance: none; -webkit-appearance: none; background-image: url('data:image/svg+xml;utf8,<svg fill="%239B59B6" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>'); background-repeat: no-repeat; background-position: right 10px center; background-size: 20px; padding-right: 40px; } 
+        fieldset.campo-formulario { border: 2px solid var(--color-azul-cielo); border-radius: 8px; padding: 15px 20px; background-color: #fdfdfd; margin-bottom: 30px; position: relative; }
+        legend { font-weight: 700; font-size: 1.15em; color: var(--color-rosa-mexicano); padding: 0 10px; margin-left: 10px; display: inline; width: auto; }
+        .opcion-radio { display: flex; align-items: center; margin-bottom: 12px; padding: 10px; border-radius: 6px; transition: background-color 0.3s; cursor: pointer; }
+        .opcion-radio:hover { background-color: #f0f0f0; }
+        .opcion-radio label { color: var(--color-texto-oscuro); font-weight: 400; font-size: 1.05em; margin-bottom: 0; margin-left: 10px; cursor: pointer; }
+        input[type="radio"] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 2px solid var(--color-morado); border-radius: 50%; cursor: pointer; position: relative; transition: background-color 0.2s, border-color 0.2s; }
+        input[type="radio"]:checked { border-color: var(--color-naranja-cempasuchil); background-color: var(--color-naranja-cempasuchil); }
+        input[type="radio"]:checked::after { content: ''; display: block; width: 10px; height: 10px; background: white; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .frase-reflexion { font-family: Georgia, 'Times New Roman', Times, serif; font-style: italic; font-size: 1.1em; color: #444; padding: 10px; border-left: 4px solid var(--color-azul-cielo); background-color: #f9f9f9; margin-top: 5px; }
+        #pantalla-3 .campo-formulario label { font-size: 1.15em; color: var(--color-rosa-mexicano); font-weight: 700; margin-bottom: 5px; }
+        audio[controls] { width: 100%; margin-top: 15px; margin-bottom: 25px; border: 2px solid var(--color-morado); border-radius: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        audio[controls]::-webkit-media-controls-panel { background-color: #f9f9f9; border-radius: 30px; }
+        audio[controls]::-webkit-media-controls-play-button, audio[controls]::-webkit-media-controls-mute-button { color: var(--color-morado); }
+        audio[controls]::-webkit-media-controls-current-time-display, audio[controls]::-webkit-media-controls-time-remaining-display { color: var(--color-texto-oscuro); font-weight: bold; }
+        .frase-con-hueco { font-size: 1.1em; line-height: 1.6; color: var(--color-texto-oscuro); font-weight: 400; margin-bottom: 10px; display: inline; }
+        .linea-hueco { font-weight: 700; color: var(--color-azul-cielo); letter-spacing: -0.5px; text-decoration: underline; text-decoration-color: var(--color-azul-cielo); text-decoration-style: dashed; }
+        .ejemplo-audio { background-color: #f0f0f0; padding: 10px 15px; border-radius: 8px; margin-bottom: 20px; font-size: 1.05em; border-left: 5px solid var(--color-verde-hoja); }
+        .ejemplo-audio .linea-hueco { color: var(--color-verde-hoja); text-decoration-color: var(--color-verde-hoja); }
+        #transcripcion-texto-act5 { max-height: 200px; overflow-y: auto; padding: 15px; border: 1px dashed #ccc; margin-bottom: 25px; background-color: #fdfdfd; line-height: 1.6; white-space: pre-wrap; }
+        #banco-palabras-act5 { display: flex; flex-wrap: wrap; gap: 10px; padding: 15px; border: 1px dashed var(--color-morado); margin-bottom: 25px; background-color: #f5f5f5; min-height: 40px; }
+        .palabra-arrastrable { padding: 5px 10px; background-color: var(--color-amarillo-sol); color: var(--color-texto-oscuro); border: 1px solid #ccc; border-radius: 4px; cursor: grab; user-select: none; }
+        .palabra-arrastrable.dragging { opacity: 0.5; } 
+        .definicion-item-act5 { display: flex; align-items: center; margin-bottom: 15px; gap: 10px; }
+        .definicion-texto-act5 { flex-grow: 1; font-style: italic; color: #444; background-color: #f9f9f9; padding: 8px; border-left: 4px solid var(--color-morado); }
+        .drop-zone-act5 { border: 2px dashed var(--color-azul-cielo); min-height: 30px; min-width: 120px; padding: 5px; text-align: center; background-color: #f0f0f0; transition: background-color 0.2s; display: flex; justify-content: center; align-items: center;} 
+        .drop-zone-act5.drag-over { background-color: var(--color-verde-hoja); }
+        .drop-zone-act5 .dropped-word { display: inline-block; padding: 2px 5px; background-color: var(--color-amarillo-sol); border-radius: 3px; font-weight: bold; cursor: grab; user-select: none; }
+        .drop-zone-act5 .dropped-word:active { cursor: grabbing; }
+        .responsive-iframe-container { position: relative; overflow: hidden; width: 100%; padding-top: 56.25%; margin-bottom: 25px; border: 2px solid var(--color-azul-cielo); border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .responsive-iframe-container iframe { position: absolute; top: 0; left: 0; bottom: 0; right: 0; width: 100%; height: 100%; }
+        .responsive-iframe-container.genially { padding-top: 70%; }
+        .recurso-item { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 8px; border-left: 5px solid var(--color-verde-hoja); }
+        .recurso-info { flex-grow: 1; margin-right: 15px; }
+        .recurso-info h3 { font-family: 'Montserrat', sans-serif; font-size: 1.2em; color: var(--color-texto-oscuro); margin: 0 0 5px 0; }
+        .recurso-info a { color: var(--color-azul-cielo); text-decoration: none; font-weight: bold; }
+        .recurso-info a:hover { text-decoration: underline; color: var(--color-naranja-cempasuchil); }
+        .checkbox-container { display: block; position: relative; padding-left: 35px; cursor: pointer; font-size: 1.1em; user-select: none; color: var(--color-texto-oscuro); font-weight: bold; }
+        .checkbox-container input[type="checkbox"] { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
+        .checkmark { position: absolute; top: 0; left: 0; height: 25px; width: 25px; background-color: #eee; border: 2px solid var(--color-morado); border-radius: 5px; transition: background-color 0.2s; }
+        .checkbox-container:hover input ~ .checkmark { background-color: #ccc; }
+        .checkbox-container input:checked ~ .checkmark { background-color: var(--color-naranja-cempasuchil); border-color: var(--color-naranja-cempasuchil); }
+        .checkmark:after { content: ""; position: absolute; display: none; }
+        .checkbox-container input:checked ~ .checkmark:after { display: block; }
+        .checkbox-container .checkmark:after { left: 9px; top: 5px; width: 5px; height: 10px; border: solid white; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+        .fragmento-opcion { background-color: #f0f0f0; border-left: 4px solid var(--color-amarillo-sol); padding: 10px 15px; margin-bottom: 10px; font-size: 0.95em; line-height: 1.5; }
+        .fragmento-opcion strong { font-size: 1.1em; color: var(--color-rosa-mexicano); }
+        .texto-principal-act8 { line-height: 2.2; text-align: justify; }
+        .select-letra { width: auto; height: auto; padding: 5px 30px 5px 10px; font-size: 1.1em; font-weight: bold; text-align: center; margin: 0 5px; border: 2px solid var(--color-azul-cielo); vertical-align: middle; text-transform: uppercase; box-shadow: none; }
+        .select-letra:focus { border-color: var(--color-naranja-cempasuchil); box-shadow: 0 0 8px rgba(255, 140, 0, 0.4); }
+        .ejemplo-resuelto-act8 { font-weight: bold; color: var(--color-verde-hoja); background-color: #e8f8e8; padding: 2px 5px; border-radius: 4px; }
+        .feedback { display: inline-block; margin-left: 8px; font-weight: bold; font-size: 1.2em; }
+        .feedback.correct { color: var(--color-exito); }
+        .feedback.incorrect { color: var(--color-error); }
+        fieldset .feedback { margin-left: 15px; } 
+         .campo-formulario-hueco .feedback { margin-left: 10px; }
+         .texto-principal-act8 .feedback { margin-left: 5px; vertical-align: middle;} 
+         .btn-comprobar { background-color: var(--color-verde-hoja); color: var(--color-texto-claro); margin-top: 20px; display: block; width: 100%; box-sizing: border-box; }
+         .btn-comprobar:hover { background-color: #27ae60; }
+        .navegacion { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px dashed #ccc; }
+        button, .btn-descarga { padding: 14px 28px; font-size: 1.05em; font-weight: 700; font-family: 'Montserrat', sans-serif; border: none; border-radius: 8px; cursor: pointer; transition: transform 0.2s, background-color 0.3s, box-shadow 0.3s; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-decoration: none; display: inline-block; }
+        button:hover, .btn-descarga:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
+        .btn-siguiente { background-color: var(--color-btn-primario); color: var(--color-texto-claro); }
+        .btn-siguiente:hover { background-color: #ff9d3f; }
+        .btn-anterior { background-color: var(--color-btn-secundario); color: var(--color-texto-claro); }
+        .btn-anterior:hover { background-color: #b76bc9; }
+        .btn-volver-inicio { background-color: var(--color-btn-neutro); color: var(--color-texto-claro); }
+        .btn-volver-inicio:hover { background-color: #a0a0a0; }
+        #btn-enviar { background-color: var(--color-btn-enviar); color: var(--color-texto-claro); font-size: 1.1em; padding: 15px 30px; }
+        #btn-enviar:hover { background-color: #ff559c; }
+        .frase-comparativa { margin-bottom: 1.5em; padding-left: 1em; border-left: 3px solid var(--color-azul-cielo); }
+        .frase-comparativa p { margin: 0.5em 0; line-height: 1.6; }
+        .estructura-gramatical { font-weight: bold; background-color: #fff3cd; padding: 1px 4px; border-radius: 3px; }
+        .word-counter { text-align: right; font-size: 0.9em; color: #666; margin-top: 5px; padding-right: 5%; }
+        .word-counter.over-limit { color: var(--color-error); font-weight: bold; }
+        #loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: none; justify-content: center; align-items: center; z-index: 1000; font-size: 1.6em; color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+        .spinner { border: 5px solid rgba(255, 255, 255, 0.4); border-top: 5px solid var(--color-naranja-cempasuchil); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 25px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #mensaje-exito, #mensaje-error { display: none; padding: 30px; margin-top: 20px; border-radius: 10px; font-size: 1.3em; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        #mensaje-exito { background-color: var(--color-exito); color: #fff; }
+        #mensaje-error { background-color: var(--color-error); color: #fff; }
+
+        /* --- Estilos Claves de Respuesta --- */
+        #claves-respuestas {
+            display: none; /* Oculto por defecto */
+            margin-top: 20px; padding: 25px; background-color: #fdfdfd;
+            border: 2px dashed var(--color-morado); border-radius: 8px; text-align: left;
+        }
+        #claves-respuestas h3 {
+            font-family: 'Pacifico', cursive; color: var(--color-rosa-mexicano);
+            border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-top: 0; text-align: center;
+        }
+        #claves-respuestas h4 { font-family: 'Montserrat', sans-serif; color: var(--color-azul-cielo); margin-top: 20px; }
+        #claves-respuestas ul { list-style-type: none; padding-left: 0; column-count: 2; column-gap: 20px; }
+        #claves-respuestas li { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed #eee; line-height: 1.5; -webkit-column-break-inside: avoid; page-break-inside: avoid; break-inside: avoid; }
+        #claves-respuestas li strong { color: var(--color-texto-oscuro); font-size: 1.05em; }
+        .clave-correcta { color: var(--color-exito); font-weight: bold; display: block; font-size: 0.9em; }
+        .clave-alumno { font-size: 0.95em; color: #555; display: block; }
+        .clave-alumno span { font-weight: bold; color: var(--color-azul-cielo); }
+        .clave-alumno span.correcta { color: var(--color-exito); }
+        .clave-alumno span.incorrecta { color: var(--color-error); text-decoration: line-through; }
+        @media (max-width: 600px) { #claves-respuestas ul { column-count: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+
+        <h1>💀 Actividades C2: Culturas y Fiestas 🌼</h1>
+
+        <form id="actividades-form">
+
+            <div id="pantalla-0" class="pantalla activa">
+                <h2>¡Bienvenido, Viajero Cultural!</h2>
+                <p>Explora las ricas tradiciones del Día de Muertos en México y sus lazos con el Día de Todos los Santos en España. Prepara tus sentidos para un viaje lleno de color y reflexión.</p>
+                <div class="campo-formulario"> <label for="NombreApellido">1. Nombre y Apellidos</label> <input type="text" name="NombreApellido" id="NombreApellido" placeholder="Escribe tu nombre completo" required> </div>
+                <div class="campo-formulario"> <label for="Correo">2. Correo Electrónico</label> <input type="email" name="Correo" id="Correo" placeholder="tu.correo@ejemplo.com" required> <small style="opacity: 0.8; margin-top: 5px; display: block; color: var(--color-texto-oscuro);">Recibirás una copia de tus respuestas en este correo.</small> </div>
+                <div class="navegacion"> <span></span> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(1)">Empezar Actividades ➔</button> </div>
+            </div>
+
+            <div id="pantalla-1" class="pantalla">
+                <h2>Actividad 1: Ideas Previas y Reflexión</h2>
+                <p>Antes de sumergirnos en la festividad, queremos conocer tus conocimientos y pensamientos iniciales.</p>
+                <div class="campo-formulario"> <label for="A1_P1">1. ¿Sabes cómo se celebra el Día de Muertos en México?</label> <textarea name="A1_P1" id="A1_P1" rows="3" placeholder="Comparte lo que conozcas sobre esta celebración..."></textarea> </div>
+                <div class="campo-formulario"> <label for="A1_P2">2. Escribe las palabras que asocias con el Día de Muertos.</label> <textarea name="A1_P2" id="A1_P2" rows="3" placeholder="Calaveras, ofrendas, cempasúchil, familia..."></textarea> </div>
+                <div class="campo-formulario"> <label for="A1_P3">3. ¿Crees que la muerte puede ser motivo de celebración?</label> <textarea name="A1_P3" id="A1_P3" rows="3" placeholder="Reflexiona sobre la dualidad vida-muerte y su significado..."></textarea> </div>
+                <div class="campo-formulario"> <label for="A1_P4">4. ¿Conoces la festividad equivalente en España?</label> <textarea name="A1_P4" id="A1_P4" rows="3" placeholder="¿Cómo se honra a los difuntos en España?"></textarea> </div>
+                <div class="campo-formulario"> <label for="A1_P5">5. ¿Existe una festividad similar en tu cultura?</label> <textarea name="A1_P5" id="A1_P5" rows="3" placeholder="Describe brevemente si hay alguna tradición parecida en tu país..."></textarea> </div>
+                <div class="navegacion"> <button type="button" class="btn-anterior" onclick="mostrarPantalla(0)">❮ Anterior</button> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(2)">Actividad 2 ➔</button> </div>
+            </div>
+
+            <div id="pantalla-2" class="pantalla">
+                <h2>Actividad 2: Cuestionario de Opción Múltiple</h2>
+                <p>Lee atentamente y selecciona la respuesta correcta para cada pregunta.</p>
+                
+                <fieldset class="campo-formulario"> <legend>1. ¿Qué días se celebra el Día de Muertos en México? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P1" id="A2_P1_a" value="24 y 25 de diciembre"><label for="A2_P1_a">a) 24 y 25 de diciembre</label></div> <div class="opcion-radio"><input type="radio" name="A2_P1" id="A2_P1_b" value="31 de octubre y 1 de noviembre"><label for="A2_P1_b">b) 31 de octubre y 1 de noviembre</label></div> <div class="opcion-radio"><input type="radio" name="A2_P1" id="A2_P1_c" value="1 y 2 de noviembre"><label for="A2_P1_c">c) 1 y 2 de noviembre</label></div> <div class="opcion-radio"><input type="radio" name="A2_P1" id="A2_P1_d" value="2 y 3 de noviembre"><label for="A2_P1_d">d) 2 y 3 de noviembre</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>2. ¿Qué pueblos originarios están vinculados con los orígenes? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P2" id="A2_P2_a" value="Aztecas y mayas"><label for="A2_P2_a">a) Aztecas y mayas</label></div> <div class="opcion-radio"><input type="radio" name="A2_P2" id="A2_P2_b" value="Entre otros, mexicas, zapotecas y mixtecas"><label for="A2_P2_b">b) Entre otros, mexicas, zapotecas y mixtecas</label></div> <div class="opcion-radio"><input type="radio" name="A2_P2" id="A2_P2_c" value="Incas y mapuches"><label for="A2_P2_c">c) Incas y mapuches</label></div> <div class="opcion-radio"><input type="radio" name="A2_P2" id="A2_P2_d" value="Taínos y caribes"><label for="A2_P2_d">d) Taínos y caribes</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>3. ¿Qué es el Mictlán? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P3" id="A2_P3_a" value="Una danza tradicional"><label for="A2_P3_a">a) Una danza tradicional</label></div> <div class="opcion-radio"><input type="radio" name="A2_P3" id="A2_P3_b" value="El dios de la muerte"><label for="A2_P3_b">b) El dios de la muerte</label></div> <div class="opcion-radio"><input type="radio" name="A2_P3" id="A2_P3_c" value="El inframundo de la tradición mexica"><label for="A2_P3_c">c) El inframundo de la tradición mexica</label></div> <div class="opcion-radio"><input type="radio" name="A2_P3" id="A2_P3_d" value="Un tipo de flor sagrada"><label for="A2_P3_d">d) Un tipo de flor sagrada</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>4. ¿Qué elemento NO suele estar en un altar tradicional? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P4" id="A2_P4_a" value="Retrato del difunto"><label for="A2_P4_a">a) Retrato del difunto</label></div> <div class="opcion-radio"><input type="radio" name="A2_P4" id="A2_P4_b" value="Libros escolares"><label for="A2_P4_b">b) Libros escolares</label></div> <div class="opcion-radio"><input type="radio" name="A2_P4" id="A2_P4_c" value="Comida favorita del difunto"><label for="A2_P4_c">c) Comida favorita del difunto</label></div> <div class="opcion-radio"><input type="radio" name="A2_P4" id="A2_P4_d" value="Flores de cempasúchil"><label for="A2_P4_d">d) Flores de cempasúchil</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>5. ¿Qué simboliza el color naranja del cempasúchil? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P5" id="A2_P5_a" value="Guía para las almas"><label for="A2_P5_a">a) Guía para las almas</slabel></div> <div class="opcion-radio"><input type="radio" name="A2_P5" id="A2_P5_b" value="La riqueza"><label for="A2_P5_b">b) La riqueza</label></div> <div class="opcion-radio"><input type="radio" name="A2_P5" id="A2_P5_c" value="El fuego"><label for="A2_P5_c">c) El fuego</label></div> <div class="opcion-radio"><input type="radio" name="A2_P5" id="A2_P5_d" value="La niñez"><label for="A2_P5_d">d) La niñez</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>6. V/F: El pan de muerto representa la fertilidad. <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P6" id="A2_P6_a" value="Verdadero"><label for="A2_P6_a">Verdadero</label></div> <div class="opcion-radio"><input type="radio" name="A2_P6" id="A2_P6_b" value="Falso"><label for="A2_P6_b">Falso</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>7. ¿Qué verbo representa mejor el enfoque del pódcast? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P7" id="A2_P7_a" value="Temer"><label for="A2_P7_a">a) Temer</label></div> <div class="opcion-radio"><input type="radio" name="A2_P7" id="A2_P7_b" value="Evitar"><label for="A2_P7_b">b) Evitar</label></div> <div class="opcion-radio"><input type="radio" name="A2_P7" id="A2_P7_c" value="Resignificar"><label for="A2_P7_c">c) Resignificar</label></div> <div class="opcion-radio"><input type="radio" name="A2_P7" id="A2_P7_d" value="Olvidar"><label for="A2_P7_d">d) Olvidar</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>8. ¿Qué visión tiene la celebración según el título? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P8" id="A2_P8_a" value="Humorística"><label for="A2_P8_a">a) Humorística</label></div> <div class="opcion-radio"><input type="radio" name="A2_P8" id="A2_P8_b" value="Espiritual y filosófica"><label for="A2_P8_b">b) Espiritual y filosófica</label></div> <div class="opcion-radio"><input type="radio" name="A2_P8" id="A2_P8_c" value="Política"><label for="A2_P8_c">c) Política</label></div> <div class="opcion-radio"><input type="radio" name="A2_P8" id="A2_P8_d" value="Histórica únicamente"><label for="A2_P8_d">d) Histórica únicamente</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>9. ¿Qué significa "huéspedes" y no "visitantes"? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P9" id="A2_P9_a" value="Que vienen sin avisar"><label for="A2_P9_a">a) Que vienen sin avisar</label></div> <div class="opcion-radio"><input type="radio" name="A2_P9" id="A2_P9_b" value="Que se les recibe con respeto y presencia constante"><label for="A2_P9_b">b) Que se les recibe con respeto y presencia constante</label></div> <div class="opcion-radio"><input type="radio" name="A2_P9" id="A2_P9_c" value="Que ya no se celebran"><label for="A2_P9_c">c) Que ya no se celebran</label></div> <div class="opcion-radio"><input type="radio" name="A2_P9" id="A2_P9_d" value="Que ya no importan"><label for="A2_P9_d">d) Que ya no importan</label></div> </fieldset>
+                <fieldset class="campo-formulario"> <legend>10. ¿Qué palabra se asocia con la actitud general? <span class="feedback"></span></legend> <div class="opcion-radio"><input type="radio" name="A2_P10" id="A2_P10_a" value="Silencio"><label for="A2_P10_a">a) Silencio</label></div> <div class="opcion-radio"><input type="radio" name="A2_P10" id="A2_P10_b" value="Prohibición"><label for="A2_P10_b">b) Prohibición</label></div> <div class="opcion-radio"><input type="radio" name="A2_P10" id="A2_P10_c" value="Celebración"><label for="A2_P10_c">c) Celebración</label></div> <div class="opcion-radio"><input type="radio" name="A2_P10" id="A2_P10_d" value="Negación"><label for="A2_P10_d">d) Negación</label></div> </fieldset>
+
+                <button type="button" id="check-answers-act2" class="btn-comprobar">Comprobar Respuestas</button>
+
+                <div class="navegacion"> <button type="button" class="btn-anterior" onclick="mostrarPantalla(1)">❮ Anterior</button> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(3)">Actividad 3 ➔</button> </div>
+            </div>
+
+            <div id="pantalla-3" class="pantalla">
+                <h2>Actividad 3: Reflexión Filosófica</h2>
+                <p style="font-size: 1.1em; text-align: center; margin-bottom: 25px;"> <strong>Instrucciones:</strong> Observa estas frases extraídas del audio. ¿Qué crees que significan? ¿Con qué tono se emiten: metafórico, filosófico, crítico, melancólico, triste…? Escribe tu respuesta en el espacio reservado para ello. </p>
+                <div class="campo-formulario"> <label for="A3_P1">1. <span class="frase-reflexion">“La muerte no rompe los lazos: los resignifica.”</span></label> <textarea name="A3_P1" id="A3_P1" rows="3" placeholder="Escribe tu reflexión sobre esta frase..."></textarea> </div>
+                <div class="campo-formulario"> <label for="A3_P2">2. <span class="frase-reflexion">“La muerte no es visitante: es huésped.”</span></label> <textarea name="A3_P2" id="A3_P2" rows="3" placeholder="Escribe tu reflexión sobre esta frase..."></textarea> </div>
+                <div class="campo-formulario"> <label for="A3_P3">3. <span class="frase-reflexion">“El olvido es, quizás, la única muerte definitiva.”</span></label> <textarea name="A3_P3" id="A3_P3" rows="3" placeholder="Escribe tu reflexión sobre esta frase..."></textarea> </div>
+                <div class="campo-formulario"> <label for="A3_P4">4. <span class="frase-reflexion">“Celebrar la muerte puede ser un acto de resistencia cultural.”</span></label> <textarea name="A3_P4" id="A3_P4" rows="3" placeholder="Escribe tu reflexión sobre esta frase..."></textarea> </div>
+                <div class="navegacion"> <button type="button" class="btn-anterior" onclick="mostrarPantalla(2)">❮ Anterior</button> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(4)">Actividad 4 ➔</button> </div>
+            </div>
+
+            <div id="pantalla-4" class="pantalla">
+                <h2>Actividad 4: Comprensión Auditiva</h2>
+                <p><strong>Instrucciones:</strong> Escucha el siguiente audio y completa los huecos que faltan con las palabras que menciona el texto (de 1 a 3 palabras). Puedes escucharlo las veces que necesites. No te preocupes por las faltas de ortografía.</p>
+                <audio controls src="https://res.cloudinary.com/ddq4e2pxh/video/upload/v1760776462/Di%CC%81a_de_Muertos_cu7pjz.wav"> Tu navegador no soporta el elemento de audio. </audio>
+                <div class="ejemplo-audio"> <p class="frase-con-hueco" style="margin-bottom: 0;"> <strong>Ejemplo (0):</strong> Según el locutor, hoy atravesaremos uno de <span class="linea-hueco">LOS UMBRALES</span> más representativos de la cultura latinoamericana. </p> </div>
+                
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">1. Los lugares están repletos de colores, de olores, de sonidos y de una <span class="linea-hueco">______________</span> aparentemente festiva pero profundamente espiritual.</p> <label for="A4_P1" class="sr-only">Respuesta 1</label> <input type="text" name="A4_P1" id="A4_P1" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">2. Las raíces del Día de Muertos mezclan los <span class="linea-hueco">_____________________</span> con el calendario cristiano.</p> <label for="A4_P2" class="sr-only">Respuesta 2</label> <input type="text" name="A4_P2" id="A4_P2" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">3. Los pueblos originarios integraron las creencias cristianas y dieron lugar a una colaboración <span class="linea-hueco">______________</span> y de convivencia.</p> <label for="A4_P3" class="sr-only">Respuesta 3</label> <input type="text" name="A4_P3" id="A4_P3" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">4. El altar de muertos no es solo un <span class="linea-hueco">____________________</span>, sino que representa un ritual muy significativo.</p> <label for="A4_P4" class="sr-only">Respuesta 4</label> <input type="text" name="A4_P4" id="A4_P4" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">5. El pan de muerto rememora tanto la <span class="linea-hueco">______________</span> perdida como la vida compartida.</p> <label for="A4_P5" class="sr-only">Respuesta 5</label> <input type="text" name="A4_P5" id="A4_P5" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">6. No se trata de una superstición vacua, sino de una <span class="linea-hueco">__________________</span>.</p> <label for="A4_P6" class="sr-only">Respuesta 6</label> <input type="text" name="A4_P6" id="A4_P6" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">7. Según el audio, esta sociedad actual tiende silenciar la muerte, patologizarla o <span class="linea-hueco">___________</span> al plano médico o jurídico.</p> <label for="A4_P7" class="sr-only">Respuesta 7</label> <input type="text" name="A4_P7" id="A4_P7" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">8. Se le da un nuevo significado al <span class="linea-hueco">_______</span> como celebración.</p> <label for="A4_P8" class="sr-only">Respuesta 8</label> <input type="text" name="A4_P8" id="A4_P8" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">9. Las muerteadas son <span class="linea-hueco">__________________________</span> que atraviesan las calles con música, sátira y ropa negra.</p> <label for="A4_P9" class="sr-only">Respuesta 9</label> <input type="text" name="A4_P9" id="A4_P9" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">10. Estas muerteadas son una celebración que <span class="linea-hueco">_________</span> lo ritual y lo popular, lo solemne y lo lúdico.</p> <label for="A4_P10" class="sr-only">Respuesta 10</label> <input type="text" name="A4_P10" id="A4_P10" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">11. Durante el Xantolo se cantan <span class="linea-hueco">___________</span> y se colocan altares, que son velados con incienso y rezos.</p> <label for="A4_P11" class="sr-only">Respuesta 11</label> <input type="text" name="A4_P11" id="A4_P11" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">12. En distintos barrios de Ciudad de México, se celebran <span class="linea-hueco">___________________________</span>, se teatralizan leyendas y se acude en masa a los cementerios.</p> <label for="A4_P12" class="sr-only">Respuesta 12</label> <input type="text" name="A4_P12" id="A4_P12" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">13. De acuerdo con el audio, los muertos no se distancian, sino que, por horas, regresan al <span class="linea-hueco">________________</span>.</p> <label for="A4_P13" class="sr-only">Respuesta 13</label> <input type="text" name="A4_P13" id="A4_P13" placeholder="..."> <span class="feedback"></span></div>
+                <div class="campo-formulario-hueco"> <p class="frase-con-hueco">14. Mientras que se mantengan estos rituales los difuntos seguirán aquí, no físicamente, sino como parte de una <span class="linea-hueco">___________________________</span>.</p> <label for="A4_P14" class="sr-only">Respuesta 14</label> <input type="text" name="A4_P14" id="A4_P14" placeholder="..."> <span class="feedback"></span></div>
+                
+                <button type="button" id="check-answers-act4" class="btn-comprobar">Comprobar Respuestas</button>
+
+                <div class="navegacion"> <button type="button" class="btn-anterior" onclick="mostrarPantalla(3)">❮ Anterior</button> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(5)">Ver Transcripción ➔</button> </div>
+            </div>
+
+            <div id="pantalla-5" class="pantalla">
+                <h2>Actividad 4: Transcripción</h2>
+                <p style="font-size: 1.1em; text-align: center; margin-bottom: 25px;"> ¡Buen trabajo! Ahora puedes comprobar tus respuestas. </p>
+                <div style="text-align: center; margin: 30px 0 15px 0; border-top: 1px dashed #ccc; padding-top: 30px;"> <p>Haz clic para revelar el enlace de descarga:</p> <button type="button" id="btn-mostrar-pdf-1" class="btn-siguiente" style="background-color: var(--color-verde-hoja);">Mostrar Transcripción</button> 
+                <a href="https://smallpdf.com/es/file#s=b0a69ddf-660e-445b-a338-9f6b10c367a1" id="btn-descargar-pdf-1" class="btn-descarga btn-anterior" style="display: none; background-color: var(--color-azul-cielo);" target="_blank" rel="noopener noreferrer"> Descargar Transcripción PDF </a> 
+                </div>
+                <div class="navegacion"> <button type="button" class="btn-anterior" onclick="mostrarPantalla(4)">❮ Volver a Act. 4</button> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(6)">Actividad 5 ➔</button> </div>
+            </div>
+
+            <div id="pantalla-6" class="pantalla"> 
+                <h2>Actividad 5: Léxico y Contexto</h2>
+                <p><strong>Instrucciones:</strong> Lee la transcripción (o vuelve a escuchar el audio). Luego, arrastra cada palabra del "Banco de Palabras" hasta su definición correcta.</p>
+                <audio controls src="https://res.cloudinary.com/ddq4e2pxh/video/upload/v1760776462/Di%CC%81a_de_Muertos_cu7pjz.wav"> Tu navegador no soporta el elemento de audio. </audio>
+                <div style="text-align: center; margin: 15px 0 25px 0; border-top: 1px dashed #ccc; padding-top: 20px;">
+                     <a href="https://smallpdf.com/es/file#s=b0a69ddf-660e-445b-a338-9f6b10c367a1" target="_blank" rel="noopener noreferrer" class="btn-descarga" style="background-color: var(--color-verde-hoja); padding: 10px 20px; font-size: 0.9em;">Ver Transcripción (PDF)</a>
+                     <p style="font-size: 0.9em; color: #666; margin-top: 5px;">(Se abrirá en una nueva pestaña)</p>
+                </div>
+                
+                <hr style="border: none; border-top: 2px dashed var(--color-morado); margin: 30px 0;">
+                <p style="text-align:center; font-weight:bold;">Banco de Palabras:</p>
+                <div id="banco-palabras-act5"></div>
+                <hr style="border: none; border-top: 2px dashed var(--color-morado); margin: 30px 0;">
+                <p style="text-align:center; font-weight:bold;">Arrastra la palabra correcta a cada definición:</p>
+                <ol>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Resina casi incolora que se usa para aromatizar y purificar templos o casas.</span> <div class="drop-zone-act5" data-target-input="A5_P1"></div> <input type="hidden" name="A5_P1"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Darle un nuevo significado a algo.</span> <div class="drop-zone-act5" data-target-input="A5_P2"></div> <input type="hidden" name="A5_P2"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Llamar en solicitud de ayuda de manera formal o ritual.</span> <div class="drop-zone-act5" data-target-input="A5_P3"></div> <input type="hidden" name="A5_P3"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Meterse bajo el agua o adentrarse en un tema.</span> <div class="drop-zone-act5" data-target-input="A5_P4"></div> <input type="hidden" name="A5_P4"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Integradora, que resulta de la combinación o fusión de distintos elementos.</span> <div class="drop-zone-act5" data-target-input="A5_P5"></div> <input type="hidden" name="A5_P5"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Azteca.</span> <div class="drop-zone-act5" data-target-input="A5_P6"></div> <input type="hidden" name="A5_P6"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Visión o concepción global del mundo.</span> <div class="drop-zone-act5" data-target-input="A5_P7"></div> <input type="hidden" name="A5_P7"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Atribuir carácter de enfermedad a algo que no lo tiene.</span> <div class="drop-zone-act5" data-target-input="A5_P8"></div> <input type="hidden" name="A5_P8"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">El dolor ante la muerte de alguien.</span> <div class="drop-zone-act5" data-target-input="A5_P9"></div> <input type="hidden" name="A5_P9"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Forma de decir las cosas con humor, sarcasmo, ironía o exageración para criticar o burlarse de algo.</span> <div class="drop-zone-act5" data-target-input="A5_P10"></div> <input type="hidden" name="A5_P10"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Almas.</span> <div class="drop-zone-act5" data-target-input="A5_P11"></div> <input type="hidden" name="A5_P11"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Teatralizar.</span> <div class="drop-zone-act5" data-target-input="A5_P12"></div> <input type="hidden" name="A5_P12"> <span class="feedback"></span></li>
+                    <li class="definicion-item-act5"> <span class="definicion-texto-act5">Que se puede tocar.</span> <div class="drop-zone-act5" data-target-input="A5_P13"></div> <input type="hidden" name="A5_P13"> <span class="feedback"></span></li>
+                </ol>
+                
+                <button type="button" id="check-answers-act5" class="btn-comprobar">Comprobar Respuestas</button>
+
+                <div class="navegacion"> <button type="button" class="btn-anterior" onclick="mostrarPantalla(5)">❮ Anterior</button> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(7)">Actividad 6 ➔</button> </div>
+            </div>
+
+            <div id="pantalla-7" class="pantalla"> 
+                <h2>Actividad 6: Planificando Nuestro Altar</h2>
+                <p><strong>Instrucciones:</strong> En la escuela queremos hacer un altar de muertos. Para ello, es recomendable que miréis esta infografía y este vídeo y así todas podamos participar. Tras ver el vídeo, haz una lista de las cosas que son necesarias y qué representan.</p>
+                <p style="text-align: center; font-weight: bold;">Breve explicación de un ALTAR DE MUERTOS:</p>
+                <div class="responsive-iframe-container genially"> <iframe title="Altar de muertos" frameborder="0" width="1000px" height="700px" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" src="https://view.genially.com/5f8dc949c1228c0d8bb8cee1" type="text/html" allowscriptaccess="always" allowfullscreen="true" scrolling="yes" allownetworking="all"></iframe> </div>
+                <p style="text-align: center; font-weight: bold;">¿Cómo hacer un ALTAR DE MUERTOS?:</p>
+                <div class="responsive-iframe-container"> <iframe width="1033" height="581" src="https://www.youtube.com/embed/vzPIlA8S22c" title="Como hacer un altar de muertos paso a paso / Día de muertos" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe> </div>
+                <div class="campo-formulario"> <label for="A6_Listado">Tu Lista (Elemento y Representación):</label> <textarea name="A6_Listado" id="A6_Listado" rows="8" placeholder="Ejemplo:&#10;- Flores de cempasúchil: Guían a las almas con su color y aroma.&#10;- Veladoras: Representan la luz y la fe..."></textarea> </div>
+                <div class="navegacion"> <button type="button" class="btn-anterior" onclick="mostrarPantalla(6)">❮ Anterior</button> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(8)">Actividad 7 ➔</button> </div>
+            </div>
+
+            <div id="pantalla-8" class="pantalla"> 
+                <h2>Actividad 7: Banco de Recursos Extra</h2>
+                <p>Consulta estos recursos para ampliar tus conocimientos sobre elementos clave del Día de Muertos. Marca la casilla "Consultado" si has visitado el enlace.</p>
+                <div class="recurso-item"> <div class="recurso-info"> <h3>Calaveras y calacas 💀</h3> <a href="https://www.profedeele.es/actividad/catrina-calacas-calaveritas/" target="_blank" rel="noopener noreferrer">Ver recurso en ProfeDeELE.es</a> </div> <label class="checkbox-container">Consultado <input type="checkbox" name="A7_P1" value="Consultado"> <span class="checkmark"></span> </label> </div>
+                <div class="recurso-item"> <div class="recurso-info"> <h3>Pan de muerto 🍞</h3> <a href="https://www.profedeele.es/actividad/como-hacer-pan-de-muerto/" target="_blank" rel="noopener noreferrer">Ver recurso en ProfeDeELE.es</a> </div> <label class="checkbox-container">Consultado <input type="checkbox" name="A7_P2" value="Consultado"> <span class="checkmark"></span> </label> </div>
+                <div class="recurso-item"> <div class="recurso-info"> <h3>Alebrijes 🐉</h3> <a href="https://www.profedeele.es/actividad/alebrijes-coco/" target="_blank" rel="noopener noreferrer">Ver recurso en ProfeDeELE.es</a> </div> <label class="checkbox-container">Consultado <input type="checkbox" name="A7_P3" value="Consultado"> <span class="checkmark"></span> </label> </div>
+                <div class="recurso-item"> <div class="recurso-info"> <h3>La Llorona 👻</h3> <a href="https://www.profedeele.es/actividad/la-leyenda-la-llorona-mexico/" target="_blank" rel="noopener noreferrer">Ver recurso en ProfeDeELE.es</a> </div> <label class="checkbox-container">Consultado <input type="checkbox" name="A7_P4" value="Consultado"> <span class="checkmark"></span> </label> </div>
+                <div class="navegacion"> <button type="button" class="btn-anterior" onclick="mostrarPantalla(7)">❮ Anterior</button> <button type="button" class="btn-siguiente" onclick="mostrarPantalla(9)">Actividad 8 ➔</button> </div>
+            </div>
+
+            <div id="pantalla-9" class="pantalla"> 
+                <h2>Actividad 8: Comprensión Lectora - España</h2>
+                
+                <p><strong>Instrucciones:</strong> En España también tenemos nuestra propia forma de honrar a los muertos. Lee el siguiente texto y completa los huecos que faltan (1-10) con el fragmento adecuado (A-M). Hay dos fragmentos que no debes usar. El hueco 0 es un ejemplo.</p>
+
+                <h3>Fragmentos:</h3>
+                <div class="fragmento-opcion"><strong>A)</strong> A PESAR DE LA CRECIENTE SECULARIZACIÓN DE LA SOCIEDAD Y DEL AVANCE DE CELEBRACIONES COMO HALLOWEEN</div>
+                <div class="fragmento-opcion"><strong>B)</strong> AUNQUE SEA SIMBÓLICAMENTE</div>
+                <div class="fragmento-opcion"><strong>C)</strong> ES TAMBIÉN SÍMBOLO DE LO TRANSITORIO, DE LA BELLEZA QUE SE EXTINGUE</div>
+                <div class="fragmento-opcion"><strong>D)</strong> EN CONTRASTE, TAMBIÉN HAN SURGIDO INICIATIVAS QUE BUSCAN RESIGNIFICAR EL RITO DE DESPEDIDA</div>
+                <div class="fragmento-opcion"><strong>E)</strong> EN ALGUNAS COMUNIDADES ESPAÑOLAS SE CELEBRA TAMBIÉN EL DÍA DE LOS ANIMALES DIFUNTOS...</div>
+                <div class="fragmento-opcion"><strong>F)</strong> EN UNA SOCIEDAD QUE SUELE INVISIBILIZAR LA MUERTE</div>
+                <div class="fragmento-opcion"><strong>G)</strong> EL DÍA DE TODOS LOS SANTOS FUNCIONA COMO UNA BISAGRA ENTRE LO TRADICIONAL Y LO CONTEMPORÁNEO</div>
+                <div class="fragmento-opcion"><strong>H)</strong> ESTE IMAGINARIO CONECTA CON ANTIGUAS TRADICIONES CELTAS Y REVELA CÓMO PERSISTEN EN EL PRESENTE FORMAS DE RELIGIOSIDAD POPULAR...</div>
+                <div class="fragmento-opcion"><strong>I)</strong> A FIN DE CUENTAS NO DEJAN DE SER MÁS QUE VIANDAS CARENTES DE TRANSCENDENCIA</div>
+                <div class="fragmento-opcion"><strong>J)</strong> LEJOS DE COMPETIR CON EL DÍA DE TODOS LOS SANTOS, PUEDE INTERPRETARSE COMO UNA EXPRESIÓN DIFERENTE DE UN MISMO IMPULSO HUMANO</div>
+                <div class="fragmento-opcion"><strong>K)</strong> NO SE TRATA SOLO DE UN GESTO DECORATIVO, SINO DE UNA FORMA DE MANTENER VIVA LA PRESENCIA SIMBÓLICA DE LOS AUSENTES</div>
+                <div class="fragmento-opcion"><strong>L)</strong> NO SON SIMPLES POSTRES, SINO FRAGMENTOS DE TRADICIÓN CHE INVITAN A CELEBRAR LA VIDA DESDE LA EVOCACIÓN DE LA AUSENCIA</div>
+                <div class="fragmento-opcion"><strong>M)</strong> LA MUERTE NO ES UN FINAL ABSOLUTO, SINO UN TRÁNSITO HACIA OTRA FORMA DE EXISTENCIA</div>
+
+                <hr style="border: none; border-top: 2px dashed var(--color-morado); margin: 30px 0;">
+
+                <h3>Memoria y eternidad: El Día de Todos los Santos y los rituales funerarios en España</h3>
+                <p class="texto-principal-act8">
+                    Cada 1 de noviembre, España se detiene, [0] <span class="ejemplo-resuelto-act8">B) AUNQUE SEA SIMBÓLICAMENTE</span>, para recordar a quienes ya no están. El Día de Todos los Santos, una solemnidad de origen cristiano que fue establecida oficialmente el 1 de noviembre del siglo IX por el Papa Gregorio IV, sigue ocupando un lugar central en el calendario emocional de muchas personas, más allá de su dimensión estrictamente religiosa. Se trata de una jornada de recogimiento, de encuentro intergeneracional y de diálogo con el pasado, en la que los vivos se reconcilian con la muerte a través de ritos íntimos, comunitarios o simbólicos.
+                    <br><br>
+                    [1] <select class="select-letra" name="A8_P1"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>
+                     la sociedad española y del avance de celebraciones como Halloween, el Día de Todos los Santos continúa vigente en la cultura popular, aunque esté transformado. En muchas regiones, especialmente en pueblos y entornos rurales, es habitual visitar los cementerios, limpiar las lápidas, colocar flores frescas y pasar tiempo junto a las tumbas de familiares fallecidos. [2] <select class="select-letra" name="A8_P2"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>.
+                    En algunos casos, incluso, las familias se reúnen en torno a una comida especial después de la visita al camposanto, como si los difuntos fueran una vez más convocados a la mesa.
+                    <br><br>
+                    La dimensión ritual de este día remite a una visión cíclica del tiempo: [3] <select class="select-letra" name="A8_P3"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>,
+                    y los vínculos afectivos no se disuelven, sino que se transforman. Este pensamiento, que está profundamente arraigado en las tradiciones religiosas y filosóficas del Mediterráneo, atraviesa también muchos de los rituales funerarios en la historia de España, desde la Edad Media hasta la actualidad.
+                    <br><br>
+                    Uno de los elementos más característicos de esta jornada es la estética de los cementerios españoles, especialmente en estas fechas. Se convierten en auténticos jardines efímeros, cubiertos de crisantemos, gladiolos, lirios y otras flores que, con su fragancia y color, intentan devolver algo de vida al lugar donde reposan los restos de los muertos. La flor, fugaz por naturaleza, [4] <select class="select-letra" name="A8_P4"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>
+                    y de la memoria que debe renovarse constantemente para no desaparecer.
+                    <br><br>
+                    En el plano gastronómico, muchas regiones conservan dulces típicos que están asociados a la festividad: los huesos de santo (hechos de mazapán y rellenos), los panellets en Cataluña, los buñuelos de viento en varias comunidades, o los pestiños y gachas en otras zonas del sur. [5] <select class="select-letra" name="A8_P5"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>.
+                    <br><br>
+                    No obstante, la forma en que España se relaciona con la muerte ha cambiado significativamente en las últimas décadas. La globalización, el urbanismo acelerado, la pérdida de referentes religiosos y la individualización de los duelos han transformado tanto las prácticas funerarias como los modos de conmemorar. Cada vez es más frecuente que los rituales se reduzcan a lo estrictamente legal o administrativo, con ceremonias breves, escasa carga simbólica y menor participación de la comunidad. [6] <select class="select-letra" name="A8_P6"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>,
+                    como funerales laicos personalizados, ceremonias ecológicas o proyectos de arte funerario que exploran nuevas formas de expresar el dolor y el recuerdo.
+                    <br><br>
+                    En este contexto de transición cultural, [7] <select class="select-letra" name="A8_P7"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>.
+                    Si bien su sentido religioso puede estar debilitado en algunos sectores, su capacidad para generar memoria colectiva y cohesión emocional sigue siendo indiscutible. El simple hecho de dedicar un día a los muertos, [8] <select class="select-letra" name="A8_P8"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>,
+                    constituye un acto de resistencia simbólica contra el olvido y la aceleración constante del presente.
+                    <br><br>
+                    En algunas zonas del norte peninsular, como Galicia, se conservan rituales profundamente enraizados en la cosmovisión ancestral, donde la frontera entre la vida y la muerte se difumina. En estas comunidades, se dice que durante la noche del 31 de octubre al 1 de noviembre —la llamada “noite dos mortos”— los difuntos vuelven brevemente a sus casas. Las familias dejan una vela encendida, abren las ventanas o colocan comida sobre la mesa, como gesto de hospitalidad hacia las almas que regresan del más allá. [9] <select class="select-letra" name="A8_P9"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>
+                    cargadas de simbolismo.
+                    <br><br>
+                    Por otra parte, el auge de Halloween, especialmente entre los jóvenes, plantea un interesante contraste. [10] <select class="select-letra" name="A8_P10"> <option value="">-</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option> <option value="H">H</option> <option value="I">I</option> <option value="J">J</option> <option value="K">K</option> <option value="L">L</option> <option value="M">M</option> </select><span class="feedback"></span>:
+                    el deseo de domesticar la muerte, de convertirla en objeto de juego, disfraz o sátira para poder integrarla simbólicamente. Si en la tradición católica española la muerte se honra con silencio y flores, en Halloween se la enfrenta con risas, máscaras y monstruos ficticios. Ambas formas cumplen, a su manera, una función cultural de catarsis y reconciliación.
+                    <br><br>
+                    En definitiva, el Día de Todos los Santos en España sigue siendo un espacio de encuentro entre generaciones, creencias y formas de entender la muerte. Un día en que el tiempo se detiene para recordar, para agradecer y, sobre todo, para reafirmar que, mientras haya memoria, los muertos no desaparecen del todo.
+                </p>
+
+                 <button type="button" id="check-answers-act8" class="btn-comprobar">Comprobar Respuestas</button>
+
+                <div class="navegacion"> 
+                    <button type="button" class="btn-anterior" onclick="mostrarPantalla(8)">❮ Anterior</button> 
+                    <button type="button" class="btn-siguiente" onclick="mostrarPantalla(10)">Actividad 9 ➔</button> 
+                </div>
+            </div>
+
+            <div id="pantalla-10" class="pantalla"> 
+                <h2>Actividad 9: Reflexión Gramatical</h2>
+                <p><strong>Instrucciones:</strong> Fíjate en las siguientes estructuras marcadas en negrita extraídas del audio o del texto. Compáralas con las variantes que aparecen. ¿Qué diferencias notas? Reflexiona sobre ello para analizarlo en la próxima clase.</p>
+
+                <div class="frase-comparativa">
+                    <p>Frase 1: “no es solo una festividad, sino que <span class="estructura-gramatical">es vista</span> como un lenguaje espiritual”</p>
+                    <p>Variante 1: No es solo una festividad, sino que <span class="estructura-gramatical">está vista</span> como un lenguaje espiritual.</p>
+                    <p>Variante 2: No es solo una festividad, sino que <span class="estructura-gramatical">se ve</span> como un lenguaje espiritual.</p>
+                </div>
+
+                 <div class="frase-comparativa">
+                    <p>Frase 2: “Durante esos días, las casas, plazas y cementerios <span class="estructura-gramatical">se llenan</span> de colores encendidos”.</p>
+                    <p>Variante 1: Durante esos días, las casas, plazas y cementerios <span class="estructura-gramatical">son llenadas</span> de colores encendidos”.</p>
+                    <p>Variante 2: Durante esos días, las casas, plazas y cementerios <span class="estructura-gramatical">están llenas</span> de colores encendidos”.</p>
+                </div>
+
+                 <div class="frase-comparativa">
+                    <p>Frase 3: “Es un espacio ritual que <span class="estructura-gramatical">está cargado</span> de significado”.</p>
+                    <p>Variante 1: Es un espacio ritual que <span class="estructura-gramatical">es cargado</span> de significado.</p>
+                    <p>Variante 2: Es un espacio ritual que <span class="estructura-gramatical">se carga</span> de significado.</p>
+                </div>
+
+                 <div class="frase-comparativa">
+                    <p>Frase 4: “una solemnidad de origen cristiano que <span class="estructura-gramatical">fue establecida</span> oficialmente el 1 de noviembre...”</p>
+                    <p>Variante 1: una solemnidad de origen cristiano que <span class="estructura-gramatical">estuvo establecida</span> oficialmente el 1 de noviembre...</p>
+                    <p>Variante 2: una solemnidad de origen cristiano que <span class="estructura-gramatical">se estableció</span> oficialmente el 1 de noviembre...</p>
+                </div>
+
+                 <div class="frase-comparativa">
+                    <p>Frase 5: “<span class="estructura-gramatical">Se construye</span> incluso una “Plaza de la Muerte”, donde se venden artesanías...”</p>
+                    <p>Variante 1: Incluso <span class="estructura-gramatical">es construida</span> una “Plaza de la Muerte”, donde se venden artesanías...</p>
+                    <p>Variante 2: Incluso <span class="estructura-gramatical">está construida</span> una “Plaza de la Muerte”, donde se venden artesanías...”</p>
+                </div>
+
+                 <div class="frase-comparativa">
+                    <p>Frase 6: “Los cementerios en ocasiones <span class="estructura-gramatical">están masificados</span>”.</p>
+                    <p>Variante 1: Los cementerios en ocasiones <span class="estructura-gramatical">son masificados</span>.</p>
+                    <p>Variante 2: Los cementerios en ocasiones <span class="estructura-gramatical">se masifican</span>.</p>
+                </div>
+
+                <hr style="border: none; border-top: 1px dashed #ccc; margin: 30px 0;">
+
+                 <div class="campo-formulario" style="text-align: center;">
+                      <label class="checkbox-container" style="display: inline-block; text-align: left;">He reflexionado sobre las diferencias gramaticales.
+                          <input type="checkbox" name="A9_P1" value="Reflexionado">
+                          <span class="checkmark"></span>
+                      </label>
+                 </div>
+
+                <div class="navegacion"> 
+                    <button type="button" class="btn-anterior" onclick="mostrarPantalla(9)">❮ Anterior</button> 
+                    <button type="button" class="btn-siguiente" onclick="mostrarPantalla(11)">Actividad 10 ➔</button> 
+                </div>
+            </div>
+
+             <div id="pantalla-11" class="pantalla"> 
+                <h2>Actividad 10: Producción Escrita</h2>
+                <p><strong>Instrucciones:</strong> Ahora que ya sabemos más sobre el Día de Muertos y el Día de Todos los Santos, es el momento de compartir cómo se conmemora la muerte en nuestra cultura. En el audio que escuchamos, se decía que hay culturas donde la muerte es entendida como un final, y otras, como una continuidad. Y quizá, en esa diferencia, resida toda una filosofía de vida. Escribe un texto de 220-250 palabras en las que expliques cómo se celebra este día (u otro similar) y qué ritos se realizan.</p>
+
+                <div class="campo-formulario">
+                    <label for="A10_ProduccionEscrita">Tu texto (220-250 palabras)</label>
+                    <textarea name="A10_ProduccionEscrita" id="A10_ProduccionEscrita" rows="12" placeholder="Comienza a escribir tu texto aquí..."></textarea>
+                    <div id="word-count" class="word-counter">0 / 250 palabras</div>
+                </div>
+
+                <div class="navegacion"> 
+                    <button type="button" class="btn-anterior" onclick="mostrarPantalla(10)">❮ Anterior</button> 
+                    <button type="submit" id="btn-enviar" class="btn-siguiente">Enviar Respuestas</button>
+                </div>
+            </div>
+
+        </form> 
+
+        <div id="mensaje-exito"> 
+            <h3>¡Respuestas enviadas! 🎉</h3> 
+            <p>Tus actividades se han guardado correctamente. Revisa tu correo electrónico para ver la copia de tus respuestas.</p> 
+            <p><small>Puedes cerrar esta ventana.</small></p> 
+        </div>
+        
+        <div id="claves-respuestas">
+            <h3>Claves de Respuesta y Tus Respuestas</h3>
+            
+            <h4>Actividad 2: Cuestionario</h4>
+            <ul>
+                <li><strong>Pregunta 1:</strong> <span class="clave-correcta">✓ c) 1 y 2 de noviembre</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P1"></span></span></li>
+                <li><strong>Pregunta 2:</strong> <span class="clave-correcta">✓ b) Entre otros, mexicas, zapotecas...</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P2"></span></span></li>
+                <li><strong>Pregunta 3:</strong> <span class="clave-correcta">✓ c) El inframundo de la tradición mexica</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P3"></span></span></li>
+                <li><strong>Pregunta 4:</strong> <span class="clave-correcta">✓ b) Libros escolares</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P4"></span></span></li>
+                <li><strong>Pregunta 5:</strong> <span class="clave-correcta">✓ a) Guía para las almas</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P5"></span></span></li>
+                <li><strong>Pregunta 6:</strong> <span class="clave-correcta">✓ Falso</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P6"></span></span></li>
+                <li><strong>Pregunta 7:</strong> <span class="clave-correcta">✓ c) Resignificar</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P7"></span></span></li>
+                <li><strong>Pregunta 8:</strong> <span class="clave-correcta">✓ b) Espiritual y filosófica</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P8"></span></span></li>
+                <li><strong>Pregunta 9:</strong> <span class="clave-correcta">✓ b) Que se les recibe con respeto...</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P9"></span></span></li>
+                <li><strong>Pregunta 10:</strong> <span class="clave-correcta">✓ c) Celebración</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A2_P10"></span></span></li>
+            </ul>
+
+            <h4>Actividad 4: Comprensión Auditiva</h4>
+            <ul>
+                <li><strong>1:</strong> <span class="clave-correcta">✓ iconografía</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P1"></span></span></li>
+                <li><strong>2:</strong> <span class="clave-correcta">✓ rituales prehispánicos</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P2"></span></span></li>
+                <li><strong>3:</strong> <span class="clave-correcta">✓ sincrética</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P3"></span></span></li>
+                <li><strong>4:</strong> <span class="clave-correcta">✓ homenaje decorativo</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P4"></span></span></li>
+                <li><strong>5:</strong> <span class="clave-correcta">✓ corporalidad</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P5"></span></span></li>
+                <li><strong>6:</strong> <span class="clave-correcta">✓ memoria encarnada</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P6"></span></span></li>
+                <li><strong>7:</strong> <span class="clave-correcta">✓ relegarla / relegar</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P7"></span></span></li>
+                <li><strong>8:</strong> <span class="clave-correcta">✓ duelo</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P8"></span></span></li>
+                <li><strong>9:</strong> <span class="clave-correcta">✓ procesiones carnavalescas</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P9"></span></span></li>
+                <li><strong>10:</strong> <span class="clave-correcta">✓ conjuga</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P10"></span></span></li>
+                <li><strong>11:</strong> <span class="clave-correcta">✓ alabanzas</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P11"></span></span></li>
+                <li><strong>12:</strong> <span class="clave-correcta">✓ velaciones multitudinarias</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P12"></span></span></li>
+                <li><strong>13:</strong> <span class="clave-correcta">✓ mundo tangible</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P13"></span></span></li>
+                <li><strong>14:</strong> <span class="clave-correcta">✓ red identitaria simbólica</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A4_P14"></span></span></li>
+            </ul>
+            
+            <h4>Actividad 5: Léxico (Drag & Drop)</h4>
+            <ul>
+                <li><strong>1. (copal):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P1"></span></span></li>
+                <li><strong>2. (resignifica):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P2"></span></span></li>
+                <li><strong>3. (invocar):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P3"></span></span></li>
+                <li><strong>4. (sumergimos):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P4"></span></span></li>
+                <li><strong>5. (sincrética):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P5"></span></span></li>
+                <li><strong>6. (mexica):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P6"></span></span></li>
+                <li><strong>7. (cosmovisión):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P7"></span></span></li>
+                <li><strong>8. (patologizarse):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P8"></span></span></li>
+                <li><strong>9. (duelo):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P9"></span></span></li>
+                <li><strong>10. (sátira):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P10"></span></span></li>
+                <li><strong>11. (ánimas):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P11"></span></span></li>
+                <li><strong>12. (escenifican):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P12"></span></span></li>
+                <li><strong>13. (tangible):</strong> <span class="clave-alumno">Tu respuesta: <span id="user-A5_P13"></span></span></li>
+            </ul>
+
+            <h4>Actividad 8: Comprensión Lectora</h4>
+            <ul>
+                <li><strong>1:</strong> <span class="clave-correcta">✓ A</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P1"></span></span></li>
+                <li><strong>2:</strong> <span class="clave-correcta">✓ K</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P2"></span></span></li>
+                <li><strong>3:</strong> <span class="clave-correcta">✓ M</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P3"></span></span></li>
+                <li><strong>4:</strong> <span class="clave-correcta">✓ C</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P4"></span></span></li>
+                <li><strong>5:</strong> <span class="clave-correcta">✓ L</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P5"></span></span></li>
+                <li><strong>6:</strong> <span class="clave-correcta">✓ D</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P6"></span></span></li>
+                <li><strong>7.</strong> <span class="clave-correcta">✓ G</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P7"></span></span></li>
+                <li><strong>8:</strong> <span class="clave-correcta">✓ F</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P8"></span></span></li>
+                <li><strong>9:</strong> <span class="clave-correcta">✓ H</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P9"></span></span></li>
+                <li><strong>10:</strong> <span class="clave-correcta">✓ J</span><br><span class="clave-alumno">Tu respuesta: <span id="user-A8_P10"></span></span></li>
+            </ul>
+        </div>
+        
+        <div id="mensaje-error"> <h3>¡Ups! Hubo un error.</h3> <p>No pudimos guardar tus respuestas...</p> <p id="error-detalle" style="font-family: monospace; opacity: 0.8;"></p> <button type="button" class="btn-anterior" onclick="location.reload()">Reintentar</button> </div>
+
+    </div>
+
+    <div id="loading-overlay"> <div style="text-align: center;"> <div class="spinner"></div> <p>¡Preparando tu ofrenda digital! Enviando respuestas...</p> </div> </div>
+
+    <script>
+        /* --- LÓGICA DE NAVEGACIÓN Y ENVÍO --- */
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyzR9wFszpttXE1YkxwhIt977gPeQg30qotK994LcBM21MZSLFm7FA5LZm0TYSs_IIldA/exec';
+        const form = document.getElementById('actividades-form');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const appContainer = document.getElementById('app-container');
+        const mensajeExito = document.getElementById('mensaje-exito');
+        const mensajeError = document.getElementById('mensaje-error');
+        const errorDetalle = document.getElementById('error-detalle');
+        let actividad5Inicializada = false; 
+
+        // --- Palabras Actividad 5 ---
+        const palabrasBancoAct5 = [ 'copal', 'resignifica', 'invocar', 'sumergimos', 'sincrética', 'mexica', 'cosmovisión', 'patologizarse', 'duelo', 'sátira', 'ánimas', 'escenifican', 'tangible', 'umbrales', 'imaginario', 'lenguaje', 'lazos', 'fusión', 'tránsito', 'calendario', 'testimonio', 'estructura', 'belleza', 'superstición', 'gesto', 'mensaje' ]; 
+
+        // --- Respuestas Correctas ---
+        const correctAnswersAct2 = { A2_P1: "1 y 2 de noviembre", A2_P2: "Entre otros, mexicas, zapotecas y mixtecas", A2_P3: "El inframundo de la tradición mexica", A2_P4: "Libros escolares", A2_P5: "Guía para las almas", A2_P6: "Falso", A2_P7: "Resignificar", A2_P8: "Espiritual y filosófica", A2_P9: "Que se les recibe con respeto y presencia constante", A2_P10: "Celebración" };
+        const correctAnswersAct4 = { A4_P1: "iconografía", A4_P2: "rituales prehispánicos", A4_P3: "sincrética", A4_P4: "homenaje decorativo", A4_P5: "corporalidad", A4_P6: "memoria encarnada", A4_P7: "relegarla", A4_P8: "duelo", A4_P9: "procesiones carnavalescas", A4_P10: "conjuga", A4_P11: "alabanzas", A4_P12: "velaciones multitudinarias", A4_P13: "mundo tangible", A4_P14: "red identitaria simbólica" };
+        const correctAnswersAct5 = { A5_P1: "copal", A5_P2: "resignifica", A5_P3: "invocar", A5_P4: "sumergimos", A5_P5: "sincrética", A5_P6: "mexica", A5_P7: "cosmovisión", A5_P8: "patologizarse", A5_P9: "duelo", A5_P10: "sátira", A5_P11: "ánimas", A5_P12: "escenifican", A5_P13: "tangible" };
+        const correctAnswersAct8 = { A8_P1: "A", A8_P2: "K", A8_P3: "M", A8_P4: "C", A8_P5: "L", A8_P6: "D", A8_P7: "G", A8_P8: "F", A8_P9: "H", A8_P10: "J" };
+
+        // --- Función de Normalización (para Act 4) ---
+        const normalizeString = (str) => {
+             if (!str) return "";
+             return str.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); 
+         };
+
+        /* --- DEFINICIONES DE FUNCIONES --- */
+
+        function mostrarPantalla(indice) {
+            document.querySelectorAll('.pantalla').forEach((pantalla) => { pantalla.classList.remove('activa'); });
+            const pantallaActiva = document.getElementById('pantalla-' + indice);
+            if (pantallaActiva) {
+                pantallaActiva.classList.add('activa');
+                if (indice === 6 && !actividad5Inicializada) { 
+                    try { inicializarActividad5(); } catch (error) { console.error("Error inicializando Actividad 5:", error); }
+                }
+            }
+            if (indice !== 0) { appContainer.scrollIntoView({ behavior: 'smooth', block: 'start' }); } 
+            else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        }
+
+        function setupPdfButton(btnShowId, btnDownloadId) {
+            const btnShow = document.getElementById(btnShowId);
+            const btnDownload = document.getElementById(btnDownloadId);
+            if (btnShow && btnDownload) {
+                btnShow.addEventListener('click', function() { btnShow.style.display = 'none'; btnDownload.style.display = 'inline-block'; });
+            } else {
+                 if (btnShowId !== 'btn-mostrar-pdf-2') { console.warn(`Botones PDF no encontrados: ${btnShowId}, ${btnDownloadId}`); }
+            }
+        }
+        
+         // --- Drag & Drop Actividad 5 ---
+         let draggedItem = null; let sourceContainer = null; 
+         function inicializarActividad5() {
+             if (actividad5Inicializada) return; 
+             actividad5Inicializada = true; 
+             const bancoPalabrasDiv = document.getElementById('banco-palabras-act5');
+             const dropZones = document.querySelectorAll('.drop-zone-act5');
+             if (!bancoPalabrasDiv || dropZones.length === 0) { console.error("Elementos necesarios para Actividad 5 no encontrados."); return; }
+             bancoPalabrasDiv.innerHTML = ''; 
+             const palabrasMezcladas = [...palabrasBancoAct5].sort(() => Math.random() - 0.5); 
+             palabrasMezcladas.forEach((palabra, index) => {
+                 const span = document.createElement('span');
+                 span.id = `bank-word-${index}`; span.className = 'palabra-arrastrable'; 
+                 span.textContent = palabra; span.draggable = true;
+                 span.addEventListener('dragstart', handleDragStart); 
+                 bancoPalabrasDiv.appendChild(span);
+             });
+             dropZones.forEach(zone => {
+                 zone.innerHTML = ''; 
+                 zone.addEventListener('dragover', handleDragOver); 
+                 zone.addEventListener('dragleave', handleDragLeave); 
+                 zone.addEventListener('drop', handleDrop);
+             });
+             bancoPalabrasDiv.addEventListener('dragover', handleDragOver);
+             bancoPalabrasDiv.addEventListener('dragleave', handleDragLeaveBank);
+             bancoPalabrasDiv.addEventListener('drop', handleDropOnBank);
+         }
+         function handleDragStart(event) { 
+             try {
+                draggedItem = event.target; 
+                event.dataTransfer.setData('text/plain', draggedItem.textContent); 
+                event.dataTransfer.effectAllowed = 'move';
+                setTimeout(() => { if(draggedItem) draggedItem.classList.add('dragging'); }, 0); 
+                const parent = draggedItem.closest('.drop-zone-act5, #banco-palabras-act5');
+                if (parent && parent.id === 'banco-palabras-act5') { sourceContainer = 'bank'; } 
+                else if (parent && parent.classList.contains('drop-zone-act5')) { sourceContainer = parent; } 
+                else { sourceContainer = null; }
+             } catch(e) { console.error("Error en dragstart:", e); }
+         }
+         function handleDragOver(event) { 
+            event.preventDefault(); 
+            event.dataTransfer.dropEffect = 'move'; 
+            const target = event.target.closest('.drop-zone-act5, #banco-palabras-act5');
+            if (target) { target.classList.add('drag-over'); }
+         }
+         function handleDragLeave(event) { 
+            const target = event.target.closest('.drop-zone-act5, #banco-palabras-act5');
+            if (target) { target.classList.remove('drag-over'); }
+         }
+         function handleDragLeaveBank(event) {
+            const target = event.target.closest('#banco-palabras-act5');
+            if(target) { target.classList.remove('drag-over'); }
+         }
+        function handleDropOnBank(event) {
+            event.preventDefault();
+            const bank = document.getElementById('banco-palabras-act5');
+            bank.classList.remove('drag-over');
+            if (sourceContainer instanceof HTMLElement && sourceContainer.classList.contains('drop-zone-act5') && draggedItem) {
+                const newBankWord = draggedItem.cloneNode(true); 
+                newBankWord.className = 'palabra-arrastrable'; 
+                newBankWord.draggable = true;
+                newBankWord.id = `bank-word-${Date.now()}`; 
+                newBankWord.removeEventListener('dragstart', handleDragStart); 
+                newBankWord.addEventListener('dragstart', handleDragStart); 
+                bank.appendChild(newBankWord);
+                sourceContainer.innerHTML = ''; 
+                const originInputName = sourceContainer.dataset.targetInput;
+                const originHiddenInput = document.querySelector(`input[name="${originInputName}"]`);
+                if (originHiddenInput) { originHiddenInput.value = ''; }
+            } 
+             if(draggedItem) draggedItem.classList.remove('dragging');
+             draggedItem = null; sourceContainer = null;
+        }
+         function handleDrop(event) {
+             event.preventDefault();
+             const targetDropZone = event.target.closest('.drop-zone-act5'); 
+             if (!targetDropZone || !draggedItem) { 
+                 if(draggedItem) draggedItem.classList.remove('dragging');
+                 const potentialTarget = event.target.closest('.drop-zone-act5, #banco-palabras-act5');
+                 if(potentialTarget) { potentialTarget.classList.remove('drag-over'); }
+                 draggedItem = null; sourceContainer = null; return; 
+             }
+             targetDropZone.classList.remove('drag-over');
+             const droppedWordText = event.dataTransfer.getData('text/plain'); 
+             const targetInputName = targetDropZone.dataset.targetInput;
+             if (targetDropZone === sourceContainer) {
+                 if(draggedItem) draggedItem.classList.remove('dragging');
+                 draggedItem = null; sourceContainer = null; return;
+             }
+             const currentWordElement = targetDropZone.querySelector('.dropped-word');
+             const currentWordText = currentWordElement ? currentWordElement.textContent : null;
+             const bank = document.getElementById('banco-palabras-act5');
+             targetDropZone.innerHTML = `<span class="dropped-word" draggable="true">${droppedWordText}</span>`;
+             targetDropZone.querySelector('.dropped-word').addEventListener('dragstart', handleDragStart); 
+             const targetHiddenInput = document.querySelector(`input[name="${targetInputName}"]`);
+             if (targetHiddenInput) targetHiddenInput.value = droppedWordText;
+             if (sourceContainer === 'bank') { 
+                 if (currentWordText) { 
+                     const newBankWord = document.createElement('span');
+                     newBankWord.className = 'palabra-arrastrable'; newBankWord.textContent = currentWordText;
+                     newBankWord.draggable = true; newBankWord.id = `bank-word-${Date.now()}`;
+                     newBankWord.addEventListener('dragstart', handleDragStart); bank.appendChild(newBankWord);
+                 }
+                  if (draggedItem && draggedItem.parentNode === bank) { bank.removeChild(draggedItem); }
+             } else if (sourceContainer instanceof HTMLElement && sourceContainer.classList.contains('drop-zone-act5')) { 
+                 const originInputName = sourceContainer.dataset.targetInput;
+                 const originHiddenInput = document.querySelector(`input[name="${originInputName}"]`);
+                 if (currentWordText) { 
+                     sourceContainer.innerHTML = `<span class="dropped-word" draggable="true">${currentWordText}</span>`;
+                     sourceContainer.querySelector('.dropped-word').addEventListener('dragstart', handleDragStart);
+                     if (originHiddenInput) originHiddenInput.value = currentWordText;
+                 } else { 
+                     sourceContainer.innerHTML = '';
+                     if (originHiddenInput) originHiddenInput.value = '';
+                 }
+             }
+             draggedItem = null; sourceContainer = null;
+         }
+         document.addEventListener('dragend', (event) => { 
+             const draggingElement = document.querySelector('.dragging');
+             if(draggingElement) draggingElement.classList.remove('dragging');
+             draggedItem = null; sourceContainer = null;
+         });
+
+
+        // --- Lógica para Comprobar Respuestas ---
+        function showFeedback(element, isCorrect) {
+             if (!element) return; 
+             element.textContent = isCorrect ? '✓' : '✗';
+             element.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+         }
+
+        function checkActivity2() {
+            for (const questionName in correctAnswersAct2) {
+                const correctAnswer = correctAnswersAct2[questionName];
+                const selectedOptionInput = document.querySelector(`input[name="${questionName}"]:checked`);
+                const selectedValue = selectedOptionInput ? selectedOptionInput.value : null; 
+                const fieldset = document.querySelector(`input[name="${questionName}"]`)?.closest('fieldset');
+                const feedbackSpan = fieldset?.querySelector('.feedback');
+                if (feedbackSpan) { showFeedback(feedbackSpan, selectedValue === correctAnswer); }
+            }
+        }
+
+        function checkActivity4() {
+            for (const questionName in correctAnswersAct4) {
+                let correctAnswer = normalizeString(correctAnswersAct4[questionName]);
+                const userAnswer = normalizeString(form.elements[questionName]?.value);
+                const inputElement = document.getElementById(questionName); 
+                const feedbackSpan = inputElement?.closest('.campo-formulario-hueco')?.querySelector('.feedback'); 
+                 let isCorrect;
+                 if (questionName === 'A4_P7') { isCorrect = (userAnswer === 'relegarla' || userAnswer === 'relegar'); } 
+                 else { isCorrect = (userAnswer === correctAnswer); }
+                if (feedbackSpan && feedbackSpan.classList.contains('feedback')) { showFeedback(feedbackSpan, isCorrect); }
+            }
+        }
+        
+        function checkActivity5() {
+            for (const questionName in correctAnswersAct5) {
+                const correctAnswer = correctAnswersAct5[questionName];
+                const userAnswer = form.elements[questionName]?.value || ""; 
+                const hiddenInputElement = document.querySelector(`input[name="${questionName}"]`);
+                const feedbackSpan = hiddenInputElement?.closest('.definicion-item-act5')?.querySelector('.feedback');
+                const isCorrect = (normalizeString(userAnswer) === normalizeString(correctAnswer));
+                if (feedbackSpan) { showFeedback(feedbackSpan, isCorrect); }
+            }
+        }
+        
+        function checkActivity8() {
+            for (const questionName in correctAnswersAct8) {
+                const correctAnswer = correctAnswersAct8[questionName];
+                const selectedOption = form.elements[questionName]?.value;
+                const selectElement = document.querySelector(`select[name="${questionName}"]`);
+                const feedbackSpan = selectElement?.nextElementSibling; 
+                const isCorrect = selectedOption && selectedOption.toUpperCase() === correctAnswer.toUpperCase();
+                if (feedbackSpan && feedbackSpan.classList.contains('feedback')) { showFeedback(feedbackSpan, isCorrect); }
+            }
+        }
+        
+        // --- Función para poblar respuestas del alumno ---
+        function populateStudentAnswers(formData) {
+            // Helper
+            const updateSpan = (spanId, userAnswer, correctAnswer, isCorrect) => {
+                const span = document.getElementById(spanId);
+                if (span) {
+                    span.textContent = userAnswer || "-sin respuesta-";
+                    span.className = ''; 
+                    span.classList.add(isCorrect ? 'correcta' : 'incorrecta');
+                }
+            };
+            // Helper para Act 4
+             const updateSpanNormalized = (spanId, userAnswer, correctAnswer) => {
+                const span = document.getElementById(spanId);
+                if (span) {
+                    const userAnswerNorm = normalizeString(userAnswer);
+                    let isCorrect;
+                    if (spanId === 'user-A4_P7') { isCorrect = (userAnswerNorm === 'relegarla' || userAnswerNorm === 'relegar'); }
+                    else { isCorrect = (userAnswerNorm === normalizeString(correctAnswer)); }
+                    span.textContent = userAnswer || "-sin respuesta-";
+                    span.className = isCorrect ? 'correcta' : 'incorrecta';
+                }
+            };
+
+            // Actividad 2
+            for (const key in correctAnswersAct2) { updateSpan(`user-${key}`, formData.get(key), correctAnswersAct2[key]); }
+            // Actividad 4
+            for (const key in correctAnswersAct4) { updateSpanNormalized(`user-${key}`, formData.get(key), correctAnswersAct4[key]); }
+            // Actividad 5
+            for (const key in correctAnswersAct5) { updateSpan(`user-${key}`, formData.get(key), correctAnswersAct5[key]); }
+            // Actividad 8
+            for (const key in correctAnswersAct8) { updateSpan(`user-${key}`, formData.get(key), correctAnswersAct8[key]); }
+        }
+
+
+        // --- Lógica Contador de Palabras (Actividad 10) ---
+        function updateWordCount() {
+            const textarea = document.getElementById('A10_ProduccionEscrita');
+            const wordCountDisplay = document.getElementById('word-count');
+            const wordLimit = 250;
+            if (!textarea || !wordCountDisplay) return; 
+            const text = textarea.value;
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            const wordCount = words.length;
+            wordCountDisplay.textContent = `${wordCount} / ${wordLimit} palabras`;
+            if (wordCount > wordLimit) { wordCountDisplay.classList.add('over-limit'); } 
+            else { wordCountDisplay.classList.remove('over-limit'); }
+        }
+        
+        /* --- EJECUCIÓN PRINCIPAL Y EVENT LISTENERS --- */
+        document.addEventListener('DOMContentLoaded', (event) => {
+            
+            // Listener del formulario
+            form.addEventListener('submit', function(e) {
+                e.preventDefault(); 
+                const camposIdentificacion = document.querySelectorAll('#pantalla-0 [required]');
+                let allValid = true;
+                camposIdentificacion.forEach(input => {
+                    if (!input.value.trim()) { input.style.borderColor = 'var(--color-error)'; allValid = false; } 
+                    else { input.style.borderColor = 'var(--color-azul-cielo)'; }
+                });
+                if (!allValid) { mostrarPantalla(0); alert('Por favor, rellena tu Nombre y Correo...'); return; }
+
+                loadingOverlay.style.display = 'flex';
+                
+                const formDataForSubmission = new FormData(form); 
+
+                fetch(scriptURL, { method: 'POST', body: formDataForSubmission })
+                    .then(response => response.json()) 
+                    .then(data => {
+                        loadingOverlay.style.display = 'none';
+                        if (data.result === 'success') { 
+                            populateStudentAnswers(formDataForSubmission); 
+                            form.style.display = 'none'; 
+                            mensajeExito.style.display = 'block'; 
+                            document.getElementById('claves-respuestas').style.display = 'block';
+                            appContainer.scrollIntoView({ behavior: 'smooth' }); 
+                        } 
+                        else { 
+                            mensajeError.style.display = 'block'; 
+                            errorDetalle.textContent = data.message || 'Error desconocido.'; 
+                        }
+                    })
+                    .catch(error => {
+                        loadingOverlay.style.display = 'none'; mensajeError.style.display = 'block';
+                        errorDetalle.textContent = error.message; console.error('Error:', error);
+                    });
+            });
+
+            // Listeners de botones PDF
+            setupPdfButton('btn-mostrar-pdf-1', 'btn-descargar-pdf-1'); 
+            
+            // Listeners de botones de comprobación
+            document.getElementById('check-answers-act2')?.addEventListener('click', checkActivity2);
+            document.getElementById('check-answers-act4')?.addEventListener('click', checkActivity4);
+            document.getElementById('check-answers-act5')?.addEventListener('click', checkActivity5);
+            document.getElementById('check-answers-act8')?.addEventListener('click', checkActivity8);
+
+            // Listener del contador de palabras
+            const textareaAct10 = document.getElementById('A10_ProduccionEscrita');
+            if (textareaAct10) {
+                textareaAct10.addEventListener('input', updateWordCount);
+            }
+        });
+        
+    </script>
+</body>
+</html>
